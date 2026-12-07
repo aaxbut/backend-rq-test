@@ -1,0 +1,58 @@
+services:
+  # ################################################################################
+  # API + consumer
+  # ################################################################################
+  app:
+    build:
+      context: .
+      target: app
+    ports:
+      - 8000:8000
+    volumes:
+      - .:/src
+    networks:
+      - dev
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ################################################################################
+  # Queue broker
+  # ################################################################################
+  rabbitmq:
+    image: rabbitmq:4.4.0-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    env_file:
+      - .env
+
+  # ################################################################################
+  # Database
+  # ################################################################################
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: database
+    command: "postgres -c max_connections=20 -c shared_buffers=200MB"
+    ports:
+      - 5432:5432
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - dev
+    healthcheck:
+      test: "pg_isready -U user -d database"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres-data:
+
+networks:
+  dev:
