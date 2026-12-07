@@ -1,21 +1,42 @@
+x-app: &app
+  build:
+    context: .
+    target: app
+  env_file:
+    - .env
+  networks:
+    - dev
+  depends_on:
+    postgres:
+      condition: service_healthy
+    rabbitmq:
+      condition: service_healthy
+
 services:
   # ################################################################################
-  # API + consumer
+  # API (FastAPI): применяет миграции и поднимает HTTP
   # ################################################################################
-  app:
-    build:
-      context: .
-      target: app
+  api:
+    <<: *app
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.fast_api_main:app --host 0.0.0.0 --port 8000
+             --proxy-headers --forwarded-allow-ips '*'"
     ports:
-      - 8000:8000
-    volumes:
-      - .:/src
-    networks:
-      - dev
-    env_file:
-      - .env
+      - "8000:8000"
+
+  # ################################################################################
+  # Consumer (FastStream): payments.new -> обработка -> webhook
+  # ################################################################################
+  consumer:
+    <<: *app
+    command: ["faststream", "run", "app.main:app"]
     depends_on:
+      api:
+        condition: service_started
       postgres:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
 
   # ################################################################################
@@ -28,6 +49,13 @@ services:
       - "15672:15672"
     env_file:
       - .env
+    networks:
+      - dev
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   # ################################################################################
   # Database
@@ -40,7 +68,7 @@ services:
       POSTGRES_DB: database
     command: "postgres -c max_connections=20 -c shared_buffers=200MB"
     ports:
-      - 5432:5432
+      - "5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     networks:

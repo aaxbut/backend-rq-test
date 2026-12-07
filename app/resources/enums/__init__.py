@@ -1,5 +1,3 @@
-from app.resources.enums.system_status import (
-    SystemStatus,
-)
+from app.resources.enums.payment import Currency, PaymentStatus
 
-__all__ = ('SystemStatus',)
+__all__ = ('Currency', 'PaymentStatus')

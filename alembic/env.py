@@ -17,7 +17,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-target_metadata = base.BaseModel.metadata
+target_metadata = base.Base.metadata
 
 log = logging.getLogger('alembic')
 env = EnvSecrets()
@@ -28,7 +28,12 @@ config.set_main_option('sqlalchemy.url', EnvSecrets().DB_DSN)
 def include_name(
     name: str | None,
     type_: Literal[
-        'schema', 'table', 'column', 'index', 'unique_constraint', 'foreign_key_constraint'
+        'schema',
+        'table',
+        'column',
+        'index',
+        'unique_constraint',
+        'foreign_key_constraint',
     ],
     parent_names: MutableMapping[
         Literal['schema_name', 'table_name', 'schema_qualified_table_name'], str | None

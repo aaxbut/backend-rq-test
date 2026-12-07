@@ -38,6 +38,5 @@ COPY . /src
 
 EXPOSE 8000
 
-# Веб (API + фронт). Воркер из этого же образа запускается другой командой:
-#   faststream run --app-dir app main:app
+# API по умолчанию; consumer из этого же образа: faststream run app.main:app
 CMD ["uvicorn", "app.fast_api_main:app", "--host", "0.0.0.0", "--proxy-headers", "--forwarded-allow-ips", "*"]

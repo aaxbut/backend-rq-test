@@ -14,7 +14,9 @@ def setup_logger(
     log_file: str | None = None,
 ) -> logging.Logger:
     logger = logging.getLogger(module_name)
-    log_format = settings.LOGGING_FORMAT or '[%(name)s] [%(levelname)s] [%(asctime)s] %(message)s'
+    log_format = (
+        settings.LOGGING_FORMAT or '[%(name)s] [%(levelname)s] [%(asctime)s] %(message)s'
+    )
     logger.handlers.clear()
 
     sh = logging.StreamHandler(sys.stdout)

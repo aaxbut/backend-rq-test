@@ -9,9 +9,7 @@ from app.resources.exceptions import (
     AlreadyExistsError,
     AuthenticationError,
     AuthorizationError,
-    FKNotFoundError,
     NotFoundError,
-    ValidationError,
 )
 
 
@@ -38,7 +36,5 @@ exception_handlers: dict[
     AlreadyExistsError: _base_error_handler(HTTPStatus.CONFLICT),
     AuthenticationError: _base_error_handler(HTTPStatus.UNAUTHORIZED),
     AuthorizationError: _base_error_handler(HTTPStatus.FORBIDDEN),
-    FKNotFoundError: _base_error_handler(HTTPStatus.BAD_REQUEST),
     NotFoundError: _base_error_handler(HTTPStatus.NOT_FOUND),
-    ValidationError: _base_error_handler(HTTPStatus.BAD_REQUEST),
 }

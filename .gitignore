@@ -63,11 +63,8 @@ Thumbs.db
 *.tmp
 *.temp
 
-# minio local storage
-storage
 .git
 .venv
 __pycache__
 *.pyc
 app/static
-deploy/secret.yaml

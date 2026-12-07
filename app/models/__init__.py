@@ -1,19 +1,13 @@
-from app.models.base import (
-    Base,
-    BaseModel,
-    CreatableMixin,
-    SoftDeletableMixin,
-    SoftDeletableModel,
-    UpdatableMixin,
-    UpdatableModel,
-)
+from app.models.base import Base, CreatableMixin, GenericBaseModel
+from app.models.client import Client
+from app.models.outbox import Outbox
+from app.models.payment import Payment
 
 __all__ = [
     'Base',
-    'BaseModel',
+    'Client',
     'CreatableMixin',
-    'SoftDeletableMixin',
-    'SoftDeletableModel',
-    'UpdatableMixin',
-    'UpdatableModel',
+    'GenericBaseModel',
+    'Outbox',
+    'Payment',
 ]
