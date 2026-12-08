@@ -7,6 +7,7 @@ from app.core.containers import container
 from app.core.retry import retry_async
 from app.schemas.events import PaymentNewEvent
 from app.services.processor import PaymentProcessor
+from app.services.webhook import is_retryable
 
 
 @inject_from_container(container, hide_annotated_names=True)
@@ -17,8 +18,8 @@ async def payment_new_handler(
 ) -> None:
     """Handle ``payments.new``.
 
-    After MAX_ATTEMPTS failures the error bubbles up and the message is rejected
-    (requeue=False) into the dead-letter queue.
+    After MAX_ATTEMPTS failures, or at once for a final refusal (e.g. webhook 4xx),
+    the error bubbles up and the message is rejected (requeue=False) into the DLQ.
     """
     logger.info('Incoming payment event: %s', event.payment_id)
 
@@ -33,4 +34,5 @@ async def payment_new_handler(
         attempts=settings.MAX_ATTEMPTS,
         base_delay=settings.RETRY_BASE_DELAY_S,
         logger=logger,
+        should_retry=is_retryable,
     )

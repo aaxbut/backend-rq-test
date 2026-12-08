@@ -62,3 +62,21 @@ async def test_no_retry_on_first_success(
 
     assert func.calls == 1
     assert sleeps == []
+
+
+async def test_final_error_stops_immediately_without_waiting(
+    sleeps: list[float], logger: logging.Logger
+) -> None:
+    func = Flaky(failures=10)
+
+    with pytest.raises(RuntimeError, match='boom 1'):
+        await retry_async(
+            func,
+            attempts=3,
+            base_delay=1.0,
+            logger=logger,
+            should_retry=lambda exc: False,
+        )
+
+    assert func.calls == 1
+    assert sleeps == []

@@ -16,8 +16,9 @@ class FakeGateway:
 
 
 class FakeWebhook:
-    def __init__(self, *, fail: bool = False) -> None:
+    def __init__(self, *, fail: bool = False, retryable: bool = True) -> None:
         self.fail = fail
+        self.retryable = retryable
         self.attempts = 0
         self.sent: list[tuple[uuid.UUID, PaymentStatus]] = []
 
@@ -25,5 +26,5 @@ class FakeWebhook:
         self.attempts += 1
         if self.fail:
             message = 'receiver is down'
-            raise WebhookDeliveryError(message)
+            raise WebhookDeliveryError(message, retryable=self.retryable)
         self.sent.append((payment.id, payment.status))

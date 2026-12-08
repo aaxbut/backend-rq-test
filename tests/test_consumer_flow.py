@@ -97,3 +97,17 @@ async def test_unknown_payment_event_is_retried_then_rejected(
         await publish(ghost)
 
     assert webhook.attempts == 0
+
+
+async def test_final_webhook_refusal_is_rejected_without_retries(
+    faststream_app: FastStream,
+    overrides: tuple[FakeGateway, FakeWebhook],
+    pending_payment: Payment,
+) -> None:
+    _, webhook = overrides
+    webhook.fail, webhook.retryable = True, False  # e.g. the receiver answers 404
+
+    with pytest.raises(WebhookDeliveryError):
+        await publish(pending_payment)
+
+    assert webhook.attempts == 1

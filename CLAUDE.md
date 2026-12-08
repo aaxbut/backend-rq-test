@@ -31,7 +31,7 @@ Python 3.13, uv, FastAPI, pydantic v2, SQLAlchemy 2 async + asyncpg, alembic, Fa
 `core/` (config `EnvSecrets`, `containers.py` — единственное место регистрации DI, db, queue, logging) · `handlers/` (подписчики) · `views/` (роутеры) · `services/` `repos/` `models/` `schemas/` · `resources/` (исключения, exc_handlers, enums).
 
 ## Состояние
-- Реализовано всё по ТЗ + админ-API (вариант A: статический `X-Admin-Key` из `ADMIN_API_KEY`, регистрация клиентов остаётся открытой; DLQ-статистика и redeliver сознательно не делались): клиенты/API-ключи, платежи, outbox-публикатор, consumer с retry×3 и DLQ, compose, README, 65 тестов, покрытие 99% (`make docker-test`). Дальше — только доработки.
+- Реализовано всё по ТЗ + админ-API (вариант A: статический `X-Admin-Key` из `ADMIN_API_KEY`, регистрация клиентов остаётся открытой; DLQ-статистика и redeliver сознательно не делались): клиенты/API-ключи, платежи, outbox-публикатор, consumer с retry×3 и DLQ, compose, README, 84 теста, покрытие 99% (`make docker-test`). Дальше — только доработки.
 - `.env` содержит значения — не печатать/не коммитить. Не git-репозиторий.
 
 Правила — `.claude/rules/`, скилы — `.claude/skills/`.
